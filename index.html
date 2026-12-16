@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Scanner Cặp USDT Binance (Nến 15m 24h qua): Chỉ Lấy Mức Cao Nhất Từng Coin</title>
+  <title>Scanner Cặp USDT Binance (Nến 15m 24h qua): Ưu Tiên Vol Nến 15m ≥ 10% Cung Lưu Hành</title>
   <style>
     :root {
       --bg: #0b0e11;
@@ -25,7 +25,7 @@
       color: var(--text);
       line-height: 1.45;
     }
-    .container { max-width: 1200px; margin: 0 auto; }
+    .container { max-width: 1280px; margin: 0 auto; }
     .top-header {
       display: flex;
       flex-wrap: wrap;
@@ -49,7 +49,7 @@
     }
     .field { display: flex; flex-direction: column; gap: 6px; }
     label { font-size: 12px; color: var(--muted); }
-    input, select {
+    input[type="number"], select {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
@@ -57,8 +57,28 @@
       border-radius: 6px;
       font-size: 14px;
     }
-    input { width: 125px; }
-    select { width: 215px; }
+    input[type="number"] { width: 135px; }
+    select { width: 265px; }
+    .checkbox-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      height: 37px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-field input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--yellow);
+      margin: 0;
+      cursor: pointer;
+    }
+    .checkbox-field span { font-size: 13px; color: var(--text); }
     button {
       padding: 9px 15px;
       border: none;
@@ -106,7 +126,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 840px;
+      min-width: 980px;
     }
     th, td {
       padding: 11px 13px;
@@ -116,6 +136,12 @@
     }
     th { color: var(--muted); font-weight: 600; background: var(--card-2); }
     tr:last-child td { border-bottom: none; }
+    tr.priority-row {
+      background: rgba(252, 213, 53, 0.06);
+    }
+    tr.priority-row td:first-child {
+      border-left: 3px solid var(--yellow);
+    }
     .badge {
       display: inline-block;
       padding: 3px 8px;
@@ -124,6 +150,42 @@
       color: var(--green);
       font-weight: 700;
       font-size: 12px;
+    }
+    .badge-priority {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(252, 213, 53, 0.22);
+      color: var(--yellow);
+      border: 1px solid rgba(252, 213, 53, 0.45);
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .badge-normal {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(132, 142, 156, 0.14);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .priority-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--yellow);
+      color: #000;
+      font-size: 10.5px;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+    .sub-metric {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
     }
     .time-col { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
     .history-header {
@@ -138,7 +200,7 @@
     h2 { font-size: 16px; margin: 0; }
     .new-row { animation: highlight 2s ease; }
     @keyframes highlight {
-      0% { background: rgba(252, 213, 53, 0.25); }
+      0% { background: rgba(252, 213, 53, 0.32); }
       100% { background: transparent; }
     }
     a { color: var(--yellow); text-decoration: none; }
@@ -155,8 +217,8 @@
     }
     @media (max-width: 600px) {
       body { padding: 12px; }
-      input, select { width: 100%; }
-      .field { flex: 1 1 130px; }
+      input[type="number"], select { width: 100%; }
+      .field { flex: 1 1 140px; }
     }
   </style>
 </head>
@@ -165,7 +227,7 @@
     <div class="top-header">
       <div>
         <h1>Scanner Cặp USDT Binance (Nến 15m 24h qua)</h1>
-        <div class="sub">Quét các cặp USDT có cả Spot &amp; Futures: nếu 1 coin có nhiều nến 15m đạt ngưỡng trong 24h qua, chỉ giữ nến có % Spot High cao hơn Futures High lớn nhất</div>
+        <div class="sub">Quét các cặp USDT chung Spot &amp; Futures: ưu tiên báo khi <strong>cây nến 15m đạt ngưỡng có Vol Spot &ge; 10% tổng cung lưu hành</strong></div>
       </div>
       <button id="soundBtn" class="btn-sound" onclick="toggleSound()">Âm thanh: BẬT</button>
     </div>
@@ -176,22 +238,30 @@
         <input id="diffThreshold" type="number" step="0.1" value="2.0" />
       </div>
       <div class="field">
+        <label for="volSupplyThreshold">Ưu tiên Vol nến 15m / Cung LH (%)</label>
+        <input id="volSupplyThreshold" type="number" step="1" min="0" value="10" onchange="applySortAndRender(); renderHistory();" />
+      </div>
+      <div class="field">
         <label for="sortMode">Sắp xếp kết quả</label>
         <select id="sortMode" onchange="applySortAndRender()">
-          <option value="TIME_DESC" selected>Thời gian: Mới nhất &rarr; Cũ nhất</option>
-          <option value="TIME_ASC">Thời gian: Cũ nhất &rarr; Mới nhất</option>
-          <option value="DIFF_DESC">% Chênh lệch: Cao &rarr; Thấp</option>
-          <option value="DIFF_ASC">% Chênh lệch: Thấp &rarr; Cao</option>
+          <option value="PRIORITY_FIRST" selected>Ưu tiên Vol 15m/Cung LH &ge; ngưỡng lên đầu</option>
+          <option value="VOL_SUPPLY_DESC">Vol 15m/Cung LH (%): Cao &rarr; Thấp</option>
+          <option value="TIME_DESC">Thời gian: Mới nhất &rarr; Cũ nhất</option>
+          <option value="DIFF_DESC">% Chênh lệch High: Cao &rarr; Thấp</option>
         </select>
       </div>
       <div class="field">
-        <label for="concurrencyInput">Luồng quét đồng thời</label>
+        <label for="concurrencyInput">Luồng quét</label>
         <input id="concurrencyInput" type="number" min="2" max="12" value="5" />
       </div>
       <div class="field">
-        <label for="scanInterval">Chu kỳ quét lại (phút)</label>
+        <label for="scanInterval">Chu kỳ (phút)</label>
         <input id="scanInterval" type="number" min="1" value="5" />
       </div>
+      <label class="checkbox-field" title="Chỉ hiển thị các coin có cây nến 15m đạt từ mức % tổng cung lưu hành trở lên">
+        <input id="onlyPriorityCheck" type="checkbox" onchange="applySortAndRender(); renderHistory();" />
+        <span>Chỉ hiện coin đạt ưu tiên</span>
+      </label>
       <button id="toggleBtn" class="btn-start" onclick="toggleScan()">Bắt đầu quét</button>
     </div>
 
@@ -211,13 +281,14 @@
             <th>Thời điểm nến 15m</th>
             <th>Cặp USDT</th>
             <th>Spot High cao hơn</th>
+            <th>Vol Spot nến 15m / Cung LH</th>
             <th>Spot High</th>
             <th>Futures High</th>
             <th>Mở nhanh</th>
           </tr>
         </thead>
         <tbody id="resultBody">
-          <tr><td colspan="6" class="empty">Nhấn "Bắt đầu quét" để quét các cặp USDT chung Spot &amp; Futures trên Binance (nến 15m 24h qua)...</td></tr>
+          <tr><td colspan="7" class="empty">Nhấn "Bắt đầu quét" để quét các cặp USDT chung Spot &amp; Futures trên Binance (nến 15m 24h qua)...</td></tr>
         </tbody>
       </table>
     </div>
@@ -235,19 +306,22 @@
             <th>Thời điểm nến 15m</th>
             <th>Cặp USDT</th>
             <th>Chênh lệch High</th>
+            <th>Vol Spot nến 15m / Cung LH</th>
             <th>Spot High</th>
             <th>Futures High</th>
             <th>Mở nhanh</th>
           </tr>
         </thead>
         <tbody id="historyBody">
-          <tr><td colspan="7" class="empty">Chưa có tín hiệu nào được ghi lại.</td></tr>
+          <tr><td colspan="8" class="empty">Chưa có tín hiệu nào được ghi lại.</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="note-box">
-      <strong>Quy tắc lọc lặp theo coin:</strong> Nếu trong 24h qua (hoặc trong lịch sử của cùng một coin) có nhiều cây nến 15m đạt ngưỡng, công cụ chỉ giữ lại tín hiệu có <code>% chênh lệch High</code> lớn nhất của coin đó (nếu bằng % thì ưu tiên nến mới hơn). Lịch sử lưu tự động trong <code>localStorage</code>.
+      <strong>Cách tính &amp; Ưu tiên tín hiệu:</strong>
+      <br>• <strong>Tỷ lệ Vol nến 15m / Cung lưu hành:</strong> Lấy <code>Volume Spot của đúng cây nến 15 phút đạt ngưỡng (số lượng coin) ÷ Tổng cung lưu hành (Circulating Supply) × 100%</code>.
+      <br>• <strong>Quy tắc lọc lặp theo coin:</strong> Nếu 1 coin có nhiều cây nến 15m đạt chênh lệch trong 24h qua, công cụ ưu tiên giữ cây nến đạt chuẩn <code>Vol 15m &ge; 10% cung lưu hành</code> trước, sau đó chọn cây có <code>% chênh lệch High</code> lớn nhất.
     </div>
   </div>
 
@@ -256,8 +330,9 @@
     const FUT_EXCHANGE_INFO = "https://fapi.binance.com/fapi/v1/exchangeInfo";
     const SPOT_KLINES_API = "https://api.binance.com/api/v3/klines";
     const FUT_KLINES_API = "https://fapi.binance.com/fapi/v1/klines";
+    const BINANCE_PRODUCTS_API = "https://www.binance.com/bapi/asset/v1/public/asset-service/product/get-products?includeEtf=true";
 
-    const HISTORY_KEY = "binance_15m_24h_usdt_best_per_coin_history_v1";
+    const HISTORY_KEY = "binance_15m_24h_usdt_best_per_coin_history_v3";
     const MAX_HISTORY = 500;
     const CANDLE_24H_COUNT = 98;
 
@@ -271,11 +346,25 @@
     let lastScannedCount = 0;
     let historyList = normalizeHistoryList(loadHistory());
 
+    function getVolSupplyThreshold() {
+      const val = Number(document.getElementById("volSupplyThreshold")?.value);
+      return Number.isFinite(val) && val >= 0 ? val : 10;
+    }
+
+    function isPrioritySignal(sig) {
+      const ratio = Number(sig?.volToSupplyPct);
+      return Number.isFinite(ratio) && ratio >= getVolSupplyThreshold();
+    }
+
     function isBetterSignal(candidate, current) {
       if (!current) return true;
+      const candPriority = isPrioritySignal(candidate) ? 1 : 0;
+      const currPriority = isPrioritySignal(current) ? 1 : 0;
+      if (candPriority !== currPriority) return candPriority > currPriority;
+
       const cDiff = Number(candidate.diffPct) || 0;
       const curDiff = Number(current.diffPct) || 0;
-      if (cDiff !== curDiff) return cDiff > curDiff;
+      if (Math.abs(cDiff - curDiff) > 1e-9) return cDiff > curDiff;
       return (Number(candidate.openTime) || 0) > (Number(current.openTime) || 0);
     }
 
@@ -304,8 +393,7 @@
           bestBySymbol.set(item.symbol, better);
         }
       }
-      return Array.from(bestBySymbol.values())
-        .sort((a, b) => (Number(b.diffPct) || 0) - (Number(a.diffPct) || 0));
+      return Array.from(bestBySymbol.values());
     }
 
     function loadHistory() {
@@ -322,6 +410,15 @@
       try {
         localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList.slice(0, MAX_HISTORY)));
       } catch {}
+    }
+
+    function formatCompactNumber(num) {
+      const n = Number(num);
+      if (!Number.isFinite(n) || n <= 0) return "--";
+      if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
+      if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
+      if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
+      return n.toFixed(0);
     }
 
     function formatNow(d = new Date()) {
@@ -343,6 +440,28 @@
       return `<a href="${spotUrl}" target="_blank">Spot</a> · <a href="${futUrl}" target="_blank">Futures</a>`;
     }
 
+    function renderVolSupplyCell(item) {
+      const ratio = Number(item.volToSupplyPct);
+      const priority = isPrioritySignal(item);
+      const volQuoteStr = formatCompactNumber(item.spotCandleQuoteVol);
+      const volBaseStr = formatCompactNumber(item.spotCandleBaseVol);
+      const supplyStr = formatCompactNumber(item.circulatingSupply);
+
+      if (!Number.isFinite(ratio)) {
+        return `
+          <span class="badge-normal">N/A</span>
+          <span class="sub-metric">Vol 15m: ${volBaseStr} (~$${volQuoteStr}) · Thiếu cung LH</span>
+        `;
+      }
+
+      const badgeClass = priority ? "badge-priority" : "badge-normal";
+      const icon = priority ? "🔥 " : "";
+      return `
+        <span class="${badgeClass}">${icon}${ratio.toFixed(2)}%</span>
+        <span class="sub-metric">Vol 15m: ${volBaseStr} ($${volQuoteStr}) / Cung: ${supplyStr}</span>
+      `;
+    }
+
     function initAudio() {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -352,21 +471,22 @@
       }
     }
 
-    function playBeep() {
+    function playBeep(isPriorityAlert = false) {
       if (!soundEnabled) return;
       initAudio();
       const now = audioCtx.currentTime;
-      [880, 1174].forEach((freq, idx) => {
+      const freqs = isPriorityAlert ? [880, 1174, 1568] : [880, 1174];
+      freqs.forEach((freq, idx) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now + idx * 0.16);
-        gain.gain.setValueAtTime(0.16, now + idx * 0.16);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.14);
+        osc.type = isPriorityAlert ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+        gain.gain.setValueAtTime(0.18, now + idx * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.13);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start(now + idx * 0.16);
-        osc.stop(now + idx * 0.16 + 0.15);
+        osc.start(now + idx * 0.14);
+        osc.stop(now + idx * 0.14 + 0.14);
       });
     }
 
@@ -374,44 +494,68 @@
       initAudio();
       soundEnabled = !soundEnabled;
       document.getElementById("soundBtn").textContent = soundEnabled ? "Âm thanh: BẬT" : "Âm thanh: TẮT";
-      if (soundEnabled) playBeep();
+      if (soundEnabled) playBeep(false);
     }
 
     function sortSignals(list, mode) {
       const copy = [...list];
+      const threshold = getVolSupplyThreshold();
       switch (mode) {
-        case "TIME_ASC":
-          return copy.sort((a, b) => (a.openTime - b.openTime) || (b.diffPct - a.diffPct));
+        case "VOL_SUPPLY_DESC":
+          return copy.sort((a, b) => {
+            const ra = Number.isFinite(Number(a.volToSupplyPct)) ? Number(a.volToSupplyPct) : -1;
+            const rb = Number.isFinite(Number(b.volToSupplyPct)) ? Number(b.volToSupplyPct) : -1;
+            return (rb - ra) || (b.diffPct - a.diffPct);
+          });
+        case "TIME_DESC":
+          return copy.sort((a, b) => (b.openTime - a.openTime) || (b.diffPct - a.diffPct));
         case "DIFF_DESC":
           return copy.sort((a, b) => (b.diffPct - a.diffPct) || (b.openTime - a.openTime));
-        case "DIFF_ASC":
-          return copy.sort((a, b) => (a.diffPct - b.diffPct) || (b.openTime - a.openTime));
-        case "TIME_DESC":
+        case "PRIORITY_FIRST":
         default:
-          return copy.sort((a, b) => (b.openTime - a.openTime) || (b.diffPct - a.diffPct));
+          return copy.sort((a, b) => {
+            const ra = Number.isFinite(Number(a.volToSupplyPct)) ? Number(a.volToSupplyPct) : -1;
+            const rb = Number.isFinite(Number(b.volToSupplyPct)) ? Number(b.volToSupplyPct) : -1;
+            const pa = ra >= threshold ? 1 : 0;
+            const pb = rb >= threshold ? 1 : 0;
+            if (pa !== pb) return pb - pa;
+            if (pa === 1 && pb === 1 && Math.abs(rb - ra) > 1e-6) return rb - ra;
+            return (b.openTime - a.openTime) || (b.diffPct - a.diffPct);
+          });
       }
     }
 
     function renderResultsTable() {
       const tbody = document.getElementById("resultBody");
       const mode = document.getElementById("sortMode").value;
-      const sorted = sortSignals(latestSignals, mode);
+      const onlyPriority = document.getElementById("onlyPriorityCheck").checked;
+
+      let filtered = latestSignals;
+      if (onlyPriority) {
+        filtered = latestSignals.filter(isPrioritySignal);
+      }
+
+      const sorted = sortSignals(filtered, mode);
 
       if (!sorted.length) {
         if (lastScannedCount > 0) {
-          tbody.innerHTML = `<tr><td colspan="6" class="empty">Trong 24h qua (${lastScannedCount} cặp USDT) không có nến 15m nào có Spot High cao hơn Futures High &ge; ${lastThresholdUsed}%.</td></tr>`;
+          const extraMsg = onlyPriority ? ` và có Vol Spot nến 15m &ge; ${getVolSupplyThreshold()}% cung lưu hành` : "";
+          tbody.innerHTML = `<tr><td colspan="7" class="empty">Trong 24h qua (${lastScannedCount} cặp USDT) không có coin nào đạt chênh lệch &ge; ${lastThresholdUsed}%${extraMsg}.</td></tr>`;
         } else {
-          tbody.innerHTML = `<tr><td colspan="6" class="empty">Nhấn "Bắt đầu quét" để quét các cặp USDT chung Spot &amp; Futures trên Binance (nến 15m 24h qua)...</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="7" class="empty">Nhấn "Bắt đầu quét" để quét các cặp USDT chung Spot &amp; Futures trên Binance (nến 15m 24h qua)...</td></tr>`;
         }
         return;
       }
 
       tbody.innerHTML = sorted.map(s => {
+        const priority = isPrioritySignal(s);
+        const priorityBadge = priority ? `<span class="priority-tag">ƯU TIÊN</span>` : "";
         return `
-          <tr>
+          <tr class="${priority ? "priority-row" : ""}">
             <td class="time-col">${s.slotLabel}</td>
-            <td><strong>${s.symbol}</strong></td>
+            <td><strong>${s.symbol}</strong>${priorityBadge}</td>
             <td><span class="badge">+${Number(s.diffPct).toFixed(2)}%</span></td>
+            <td>${renderVolSupplyCell(s)}</td>
             <td>${s.spotHigh}</td>
             <td>${s.futHigh}</td>
             <td>${buildTradeLinks(s.symbol)}</td>
@@ -426,20 +570,48 @@
 
     function renderHistory() {
       const tbody = document.getElementById("historyBody");
-      document.getElementById("historyTitle").textContent = `Lịch sử tín hiệu phát hiện (${historyList.length})`;
+      const onlyPriority = document.getElementById("onlyPriorityCheck").checked;
+      const threshold = getVolSupplyThreshold();
 
-      if (!historyList.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="empty">Chưa có tín hiệu nào được ghi lại.</td></tr>`;
+      let listToShow = [...historyList];
+      if (onlyPriority) {
+        listToShow = listToShow.filter(isPrioritySignal);
+      }
+
+      listToShow.sort((a, b) => {
+        const ra = Number.isFinite(Number(a.volToSupplyPct)) ? Number(a.volToSupplyPct) : -1;
+        const rb = Number.isFinite(Number(b.volToSupplyPct)) ? Number(b.volToSupplyPct) : -1;
+        const pa = ra >= threshold ? 1 : 0;
+        const pb = rb >= threshold ? 1 : 0;
+        if (pa !== pb) return pb - pa;
+        if (pa === 1 && pb === 1 && Math.abs(rb - ra) > 1e-6) return rb - ra;
+        return (Number(b.diffPct) || 0) - (Number(a.diffPct) || 0);
+      });
+
+      const priorityCount = historyList.filter(isPrioritySignal).length;
+      document.getElementById("historyTitle").textContent =
+        `Lịch sử tín hiệu phát hiện (${listToShow.length}/${historyList.length} · Ưu tiên ≥${threshold}%: ${priorityCount})`;
+
+      if (!listToShow.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty">Chưa có tín hiệu phù hợp nào được ghi lại.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = historyList.map((item) => {
+      tbody.innerHTML = listToShow.map((item) => {
+        const priority = isPrioritySignal(item);
+        const priorityBadge = priority ? `<span class="priority-tag">ƯU TIÊN</span>` : "";
+        const rowClasses = [
+          priority ? "priority-row" : "",
+          item.justAdded ? "new-row" : ""
+        ].filter(Boolean).join(" ");
+
         return `
-          <tr class="${item.justAdded ? "new-row" : ""}">
+          <tr class="${rowClasses}">
             <td class="time-col">${item.recordedAt}</td>
             <td class="time-col">${item.slotLabel}</td>
-            <td><strong>${item.symbol}</strong></td>
+            <td><strong>${item.symbol}</strong>${priorityBadge}</td>
             <td><span class="badge">+${Number(item.diffPct).toFixed(2)}%</span></td>
+            <td>${renderVolSupplyCell(item)}</td>
             <td>${item.spotHigh}</td>
             <td>${item.futHigh}</td>
             <td>${buildTradeLinks(item.symbol)}</td>
@@ -455,10 +627,14 @@
       }
 
       let changedOrAddedCount = 0;
+      let priorityAlertTriggered = false;
 
       for (const sig of signals) {
         const existing = bySymbol.get(sig.symbol);
-        if (!existing) {
+        const wasPriority = existing ? isPrioritySignal(existing) : false;
+        const nowPriority = isPrioritySignal(sig);
+
+        if (!existing || isBetterSignal(sig, existing) || (!wasPriority && nowPriority)) {
           bySymbol.set(sig.symbol, {
             recordedAt: formatNow(),
             openTime: sig.openTime,
@@ -467,33 +643,24 @@
             diffPct: sig.diffPct,
             spotHigh: sig.spotHigh,
             futHigh: sig.futHigh,
+            volToSupplyPct: sig.volToSupplyPct,
+            spotCandleBaseVol: sig.spotCandleBaseVol,
+            spotCandleQuoteVol: sig.spotCandleQuoteVol,
+            circulatingSupply: sig.circulatingSupply,
             justAdded: true
           });
           changedOrAddedCount++;
-        } else if (isBetterSignal(sig, existing)) {
-          bySymbol.set(sig.symbol, {
-            recordedAt: formatNow(),
-            openTime: sig.openTime,
-            slotLabel: sig.slotLabel,
-            symbol: sig.symbol,
-            diffPct: sig.diffPct,
-            spotHigh: sig.spotHigh,
-            futHigh: sig.futHigh,
-            justAdded: true
-          });
-          changedOrAddedCount++;
+          if (nowPriority) priorityAlertTriggered = true;
         }
       }
 
-      historyList = Array.from(bySymbol.values())
-        .sort((a, b) => (Number(b.diffPct) || 0) - (Number(a.diffPct) || 0))
-        .slice(0, MAX_HISTORY);
+      historyList = Array.from(bySymbol.values()).slice(0, MAX_HISTORY);
 
       if (changedOrAddedCount > 0) {
         saveHistory();
         renderHistory();
       }
-      return changedOrAddedCount;
+      return { changedOrAddedCount, priorityAlertTriggered };
     }
 
     function clearHistory() {
@@ -533,15 +700,36 @@
 
     async function fetchJsonWithRetry(url, retries = 2) {
       for (let attempt = 0; attempt <= retries; attempt++) {
-        const res = await fetch(url);
-        if (res.ok) return await res.json();
-        if (res.status === 429 || res.status === 418) {
-          await sleep(1200 * (attempt + 1));
-          continue;
+        try {
+          const res = await fetch(url);
+          if (res.ok) return await res.json();
+          if (res.status === 429 || res.status === 418) {
+            await sleep(1200 * (attempt + 1));
+            continue;
+          }
+          return null;
+        } catch {
+          if (attempt === retries) return null;
+          await sleep(800 * (attempt + 1));
         }
-        return null;
       }
       return null;
+    }
+
+    async function getCirculatingSupplyMap() {
+      const supplyByBase = new Map();
+      const productsRes = await fetchJsonWithRetry(BINANCE_PRODUCTS_API, 2);
+
+      if (productsRes && Array.isArray(productsRes.data)) {
+        for (const p of productsRes.data) {
+          if (!p || !p.b) continue;
+          const cs = Number(p.cs);
+          if (Number.isFinite(cs) && cs > 0) {
+            supplyByBase.set(p.b.toUpperCase(), cs);
+          }
+        }
+      }
+      return supplyByBase;
     }
 
     async function getAllUsdtCommonPairs() {
@@ -564,12 +752,16 @@
         if (!s || !s.symbol || s.status !== "TRADING") continue;
         if (s.quoteAsset !== "USDT" || !s.symbol.endsWith("USDT")) continue;
         if (!futUsdtSet.has(s.symbol)) continue;
-        pairs.push(s.symbol);
+        pairs.push({
+          symbol: s.symbol,
+          baseAsset: (s.baseAsset || s.symbol.slice(0, -4)).toUpperCase()
+        });
       }
       return pairs;
     }
 
-    async function checkPair24h15m(symbol, threshold, since24hMs) {
+    async function checkPair24h15m(pairObj, threshold, since24hMs, supplyByBase) {
+      const { symbol, baseAsset } = pairObj;
       const spotUrl = `${SPOT_KLINES_API}?symbol=${symbol}&interval=15m&limit=${CANDLE_24H_COUNT}`;
       const futUrl = `${FUT_KLINES_API}?symbol=${symbol}&interval=15m&limit=${CANDLE_24H_COUNT}`;
 
@@ -588,7 +780,9 @@
         }
       }
 
+      const circulatingSupply = supplyByBase.get(baseAsset) || null;
       const hits = [];
+
       for (const sk of sKlines) {
         const ot = Number(sk[0]);
         const sh = parseFloat(sk[2]);
@@ -599,13 +793,28 @@
 
         const diffPct = ((sh - fh) / fh) * 100;
         if (diffPct >= threshold) {
+          // sk[5] là volume base asset (số coin) của đúng cây nến 15m này
+          // sk[7] là quote asset volume (USDT) của đúng cây nến 15m này
+          const spotCandleBaseVol = parseFloat(sk[5]);
+          const spotCandleQuoteVol = parseFloat(sk[7]);
+
+          let volToSupplyPct = null;
+          if (Number.isFinite(spotCandleBaseVol) && spotCandleBaseVol >= 0 && circulatingSupply && circulatingSupply > 0) {
+            volToSupplyPct = (spotCandleBaseVol / circulatingSupply) * 100;
+          }
+
           hits.push({
             symbol,
+            baseAsset,
             openTime: ot,
             slotLabel: formatCandleSlot(ot),
             diffPct,
             spotHigh: sh,
-            futHigh: fh
+            futHigh: fh,
+            volToSupplyPct,
+            spotCandleBaseVol: Number.isFinite(spotCandleBaseVol) ? spotCandleBaseVol : null,
+            spotCandleQuoteVol: Number.isFinite(spotCandleQuoteVol) ? spotCandleQuoteVol : null,
+            circulatingSupply
           });
         }
       }
@@ -622,9 +831,13 @@
 
       try {
         setProgress(3, 100);
-        statusEl.textContent = "Trạng thái: Đang tải danh sách cặp USDT chung Spot & Futures...";
+        statusEl.textContent = "Trạng thái: Đang tải danh sách cặp USDT & Cung lưu hành...";
 
-        const usdtPairs = await getAllUsdtCommonPairs();
+        const [usdtPairs, supplyByBase] = await Promise.all([
+          getAllUsdtCommonPairs(),
+          getCirculatingSupplyMap()
+        ]);
+
         if (!usdtPairs.length) {
           throw new Error("Không tìm thấy cặp USDT nào");
         }
@@ -636,15 +849,15 @@
 
         async function worker() {
           while (index < usdtPairs.length) {
-            const symbol = usdtPairs[index++];
+            const pairObj = usdtPairs[index++];
             try {
-              const found = await checkPair24h15m(symbol, threshold, since24hMs);
+              const found = await checkPair24h15m(pairObj, threshold, since24hMs, supplyByBase);
               if (found.length) rawSignals.push(...found);
             } catch {}
             completed++;
             setProgress(completed, usdtPairs.length);
             if (completed % 15 === 0 || completed === usdtPairs.length) {
-              statusEl.textContent = `Trạng thái: Đang quét các cặp USDT (${usdtPairs.length} cặp)... ${completed}/${usdtPairs.length}`;
+              statusEl.textContent = `Trạng thái: Đang quét ${usdtPairs.length} cặp USDT... ${completed}/${usdtPairs.length}`;
             }
           }
         }
@@ -659,12 +872,14 @@
 
         renderResultsTable();
 
-        const newlyAddedOrUpgraded = recordSignals(dedupedSignals);
-        if (newlyAddedOrUpgraded > 0) {
-          playBeep();
+        const { changedOrAddedCount, priorityAlertTriggered } = recordSignals(dedupedSignals);
+        if (changedOrAddedCount > 0) {
+          playBeep(priorityAlertTriggered);
         }
 
-        statusEl.textContent = `Trạng thái: Hoàn tất ${usdtPairs.length} cặp USDT (${dedupedSignals.length} coin đạt ≥ ${threshold}%, mới/cao hơn: ${newlyAddedOrUpgraded})`;
+        const priorityCount = dedupedSignals.filter(isPrioritySignal).length;
+        const volTh = getVolSupplyThreshold();
+        statusEl.textContent = `Trạng thái: Hoàn tất ${usdtPairs.length} cặp (${dedupedSignals.length} coin đạt ≥ ${threshold}%, ƯU TIÊN Vol 15m/Cung LH ≥ ${volTh}%: ${priorityCount} coin)`;
         document.getElementById("lastUpdateText").textContent = "Cập nhật lần cuối: " + new Date().toLocaleTimeString();
       } catch (err) {
         statusEl.textContent = "Lỗi: " + err.message;
